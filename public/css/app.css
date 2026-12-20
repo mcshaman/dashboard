@@ -147,6 +147,11 @@ body.dragging iframe { pointer-events: none; }
   gap: 6px;
 }
 
+#tools { display: none; gap: 4px; padding: 3px; border-radius: 7px; background: var(--bar); backdrop-filter: blur(8px); }
+body.editing #tools { display: flex; }
+#tools button { width: auto; padding: 0 10px; font: inherit; }
+#tools button:hover { background: rgba(255, 255, 255, 0.12); }
+
 #toggle {
   width: 32px;
   height: 32px;
@@ -159,9 +164,19 @@ body.dragging iframe { pointer-events: none; }
 
 #toggle:hover,
 #toggle:focus-visible,
-body.editing #toggle { opacity: 1; }
+body.editing #tools { display: none; gap: 4px; padding: 3px; border-radius: 7px; background: var(--bar); backdrop-filter: blur(8px); }
+body.editing #tools { display: flex; }
+#tools button { width: auto; padding: 0 10px; font: inherit; }
+#tools button:hover { background: rgba(255, 255, 255, 0.12); }
 
-body.editing #toggle { background: var(--accent); }
+#toggle { opacity: 1; }
+
+body.editing #tools { display: none; gap: 4px; padding: 3px; border-radius: 7px; background: var(--bar); backdrop-filter: blur(8px); }
+body.editing #tools { display: flex; }
+#tools button { width: auto; padding: 0 10px; font: inherit; }
+#tools button:hover { background: rgba(255, 255, 255, 0.12); }
+
+#toggle { background: var(--accent); }
 
 /* Fade the toggle out completely when nobody is touching the screen. */
 body.idle:not(.editing) #toggle:not(:hover):not(:focus-visible) { opacity: 0; }

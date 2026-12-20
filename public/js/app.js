@@ -142,6 +142,22 @@ function setEditing(on) {
 
 toggle.addEventListener('click', () => setEditing(!document.body.classList.contains('editing')));
 
+document.getElementById('export').addEventListener('click', () => store.exportFile(root));
+
+document.getElementById('import').addEventListener('click', async () => {
+  try {
+    setRoot(await store.importFile());
+  } catch (err) {
+    alert(`That file is not a dashboard layout.\n\n${err.message}`);
+  }
+});
+
+document.getElementById('reset').addEventListener('click', async () => {
+  if (!confirm('Replace this layout with the default one?')) return;
+  store.clear();
+  setRoot(await store.loadDefault(), { persist: false });
+});
+
 let idleTimer;
 function wake() {
   document.body.classList.remove('idle');
