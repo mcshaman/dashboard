@@ -31,6 +31,7 @@ Before reporting a change complete:
 - Keep `src/layout.ts` pure (no DOM, no mutation) and covered by tests in `test/`.
 - Never reparent a pane's element: moving an iframe reloads it.
 - Treat every layout and URL as untrusted: go through `parseLayout()` and `normaliseUrl()`.
+- Leave changes uncommitted for review; commit or push only when the maintainer approves.
 - Commit by concept, with Conventional Commit messages ([git-workflow.md](docs/git-workflow.md)).
 - Smallest correct diff; the UI must stay minimal and out of the way.
 

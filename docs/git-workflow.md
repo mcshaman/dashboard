@@ -1,5 +1,16 @@
 # Git workflow
 
+## Review before commit
+
+The maintainer reviews every change before it is committed.
+
+- Make the change and run the quality gates, then stop: leave it uncommitted and summarise what
+	changed (files, `git diff --stat`, test results) for review.
+- Commit only when the maintainer asks or approves, and only what they approved.
+- Never push without explicit approval. A push to `main` publishes
+	`mcshaman/dashboard:latest` to Docker Hub, and a `v*` tag publishes a release.
+- Approval covers the change that was reviewed, not later ones: ask again for the next change.
+
 ## Commit by concept
 
 Each commit holds one concept: a feature, a fix, a refactor, a docs change. Code, tests and docs for
