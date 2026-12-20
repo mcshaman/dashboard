@@ -1,0 +1,30 @@
+name: Docker Hub description
+
+# Copies README.md to the Docker Hub repository page on each release, or on
+# demand from the Actions tab.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  description:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Updating a description needs a Docker Hub personal access token with
+      # Read, Write & Delete scope, kept apart from the push-only
+      # DOCKERHUB_TOKEN used by the CI workflow.
+      - uses: peter-evans/dockerhub-description@v5
+        with:
+          username: mcshaman
+          password: ${{ secrets.DOCKERHUB_DESCRIPTION_TOKEN }}
+          repository: mcshaman/dashboard
+          short-description: ${{ github.event.repository.description }}
+          readme-filepath: ./README.md
+          # Turns relative links such as compose.yaml into GitHub URLs.
+          enable-url-completion: true

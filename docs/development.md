@@ -35,6 +35,12 @@ Publishing needs a repository secret `DOCKERHUB_TOKEN`: a Docker Hub personal ac
 GitHub → Settings → Secrets and variables → Actions). Without it, pull request builds still work
 but pushes to `main` fail at the login step.
 
+`.github/workflows/dockerhub-description.yml` copies `README.md` and the GitHub repository
+description to the Docker Hub page on each `v*` tag, or when run by hand from the Actions tab. It
+uses a second secret, `DOCKERHUB_DESCRIPTION_TOKEN`: a token with Read, Write & Delete scope, which
+Docker Hub requires for editing a description. Keep the README under 25,000 bytes (Docker Hub's
+limit) and its links working from outside GitHub.
+
 Release process: see [git-workflow.md](git-workflow.md#branches-and-releases).
 
 ## Docker image
