@@ -18,7 +18,7 @@ jobs:
 
       # Updating a description needs a Docker Hub personal access token with
       # Read, Write & Delete scope, kept apart from the push-only
-      # DOCKERHUB_TOKEN used by the CI workflow.
+      # DOCKERHUB_PUSH_TOKEN used by the CI workflow.
       - uses: peter-evans/dockerhub-description@v5
         with:
           username: mcshaman

@@ -30,7 +30,7 @@ Node.js 22.18+ (it runs TypeScript natively) and `npm ci` for the dev tools (`ty
 	Docker Hub as `mcshaman/dashboard` (not for pull requests). Tags: `latest` on `main`, `sha-<short>`,
 	and `X.Y.Z` / `X.Y` for `vX.Y.Z` tags.
 
-Publishing needs a repository secret `DOCKERHUB_TOKEN`: a Docker Hub personal access token for
+Publishing needs a repository secret `DOCKERHUB_PUSH_TOKEN`: a Docker Hub personal access token for
 `mcshaman` with Read & Write scope (Docker Hub → Account settings → Personal access tokens, then
 GitHub → Settings → Secrets and variables → Actions). Without it, pull request builds still work
 but pushes to `main` fail at the login step.
