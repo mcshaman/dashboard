@@ -2,3 +2,6 @@ node_modules/
 .DS_Store
 *.log
 .env
+
+# Local default layout for testing; would become everyone's default
+public/layout.json
