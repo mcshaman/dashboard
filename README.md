@@ -5,10 +5,10 @@ display on a counter or wall: split the screen into panes, put a dashboard in ea
 hide every control so only the sites are visible.
 
 - Split any pane left/right or top/bottom, drag the dividers to resize, swap or rotate
-  a split, close a pane to merge it into its neighbour.
+	a split, close a pane to merge it into its neighbour.
 - Each pane has an address bar, back, forward, reload and an optional auto-refresh.
 - In view mode, all you see is a faint button in the bottom-right corner, and it fades
-  out completely when nobody is touching the screen.
+	out completely when nobody is touching the screen.
 - No build step, no dependencies: plain HTML, CSS and ES modules served by nginx.
 
 ## Run it
@@ -28,7 +28,7 @@ works.
 1. Tap the corner button to enter **edit mode**.
 2. Type a URL in a pane's bar and press Enter.
 3. Use the split buttons to add panes, and drag the blue dividers to resize them.
-   Double-click a divider to make the two sides equal.
+	Double-click a divider to make the two sides equal.
 4. Tap the corner button (now a tick) to go back to **view mode**.
 
 | Toolbar button | What it does |
@@ -55,8 +55,8 @@ one into the container to set up a screen without touching it:
 
 ```sh
 docker run -d -p 8080:8080 \
-  -v "$PWD/layout.json:/usr/share/nginx/html/layout.json:ro" \
-  ghcr.io/mcshaman/dashboard:latest
+	-v "$PWD/layout.json:/usr/share/nginx/html/layout.json:ro" \
+	ghcr.io/mcshaman/dashboard:latest
 ```
 
 See [`layout.example.json`](layout.example.json) for the format. A browser that already has
@@ -65,17 +65,17 @@ a saved layout keeps it until you press Reset.
 ## Things browsers will not let it do
 
 - **Some sites refuse to be framed.** A site that sends `X-Frame-Options: DENY` or a CSP
-  `frame-ancestors` rule shows as a blank or error pane. Nothing in the page can override
-  that. If the site is yours, allow the dashboard's origin in `frame-ancestors`.
+	`frame-ancestors` rule shows as a blank or error pane. Nothing in the page can override
+	that. If the site is yours, allow the dashboard's origin in `frame-ancestors`.
 - **Back/forward only know the URLs you typed.** Browsers hide navigation inside a
-  cross-origin iframe from the page around it, so links you click inside a pane don't
-  appear in its history, and reload returns the pane to its URL.
+	cross-origin iframe from the page around it, so links you click inside a pane don't
+	appear in its history, and reload returns the pane to its URL.
 - **Mixed content.** If the dashboard is served over `https`, panes with `http` URLs are
-  blocked. Serve the dashboard over plain `http` on your LAN, or put every site on
-  `https`.
+	blocked. Serve the dashboard over plain `http` on your LAN, or put every site on
+	`https`.
 - **Logins inside panes** rely on the framed site's cookies. Browsers that block
-  third-party cookies may log you out of framed sites. Sign in to each site directly in
-  the same browser first, or allow its cookies for the kiosk browser.
+	third-party cookies may log you out of framed sites. Sign in to each site directly in
+	the same browser first, or allow its cookies for the kiosk browser.
 
 ## Develop
 

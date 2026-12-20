@@ -10,17 +10,17 @@ Before reporting a change complete:
 
 1. `npm test` passes.
 2. UI changes: run the app (`npm start`) and check the change in a browser, in edit and view mode
-   (checklist in [testing.md](docs/testing.md#checking-the-ui)).
+	(checklist in [testing.md](docs/testing.md#checking-the-ui)).
 3. `Dockerfile` / `docker/nginx.conf` changes: build and run the image and check the page and
-   `/healthz`.
+	`/healthz`.
 
 ## Domain Concepts
 
 - **Pane** — a leaf of the layout tree showing one site in an iframe (`public/js/pane.js`).
 - **Split** — a tree node dividing its space between two children, `dir` `row` (side by side) or
-  `column` (stacked), sized by `ratio` (`public/js/layout.js`).
+	`column` (stacked), sized by `ratio` (`public/js/layout.js`).
 - **Edit mode / view mode** — `body.editing` shows toolbars and dividers; view mode shows only the
-  sites and a fading corner toggle.
+	sites and a fading corner toggle.
 
 ## Conventions
 
@@ -39,7 +39,7 @@ the end of a task, say whether docs were checked and what changed.
 ## Non-negotiables
 
 - Never allow non-`http(s)` URLs into an iframe or user data into `innerHTML`: the page runs with
-  access to its own origin's storage.
+	access to its own origin's storage.
 - Never loosen the CSP in `docker/nginx.conf` beyond `frame-src` without saying why.
 
 ## Deeper Guidelines (read when relevant)
