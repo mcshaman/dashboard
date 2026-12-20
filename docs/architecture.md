@@ -1,26 +1,30 @@
 # Architecture and project structure
 
 ```
-public/              the whole app, served as-is
-	index.html         stage + corner controls
-	css/app.css        all styles
-	js/app.js          entry point: renders the tree, dividers, edit mode, corner tools
-	js/layout.js       pure layout tree model (tested)
-	js/pane.js         one pane: iframe, toolbar, history, auto-refresh
-	js/store.js        persistence: localStorage, layout.json default, export / import
-	js/icons.js        static inline SVG icons
-test/                node --test unit tests
+src/                 TypeScript sources, compiled to dist/js/
+├─ app.ts            entry point: renders the tree, dividers, edit mode, corner tools
+├─ layout.ts         pure layout tree model and its types (tested)
+├─ pane.ts           one pane: iframe, toolbar, history, auto-refresh
+├─ store.ts          persistence: localStorage, layout.json default, export / import
+└─ icons.ts          static inline SVG icons
+public/              static files copied to dist/ as they are
+├─ index.html        stage + corner controls
+└─ css/app.css       all styles
+test/                node --test unit tests, run on the .ts sources
+dist/                build output (git-ignored): what nginx serves
 docker/nginx.conf    nginx site config (CSP, caching, /healthz)
-Dockerfile           nginx-unprivileged image, port 8080
+Dockerfile           node build stage + nginx-unprivileged image, port 8080
+tsconfig.json        strict type-check of src/ and test/
+tsconfig.build.json  emit settings for src/ -> dist/js/
 compose.yaml         example deployment
 layout.example.json  example layout file
-.github/workflows/   CI: tests, multi-arch image to GHCR
+.github/workflows/   CI: type-check, tests, multi-arch image to GHCR
 docs/                agent and contributor guidelines
 ```
 
 ## Layout model
 
-The layout is a binary tree (`public/js/layout.js`):
+The layout is a binary tree (`src/layout.ts`):
 
 - a **pane** `{ type: 'pane', id, url, refresh }` is a leaf showing one site (`refresh` in minutes,
 	`0` = off);
@@ -28,23 +32,23 @@ The layout is a binary tree (`public/js/layout.js`):
 	`dir: 'row'` puts them side by side, `dir: 'column'` stacks them; `ratio` is `a`'s share.
 
 Closing a pane replaces its parent split with the sibling. Ids exist only at runtime: `parseLayout()`
-generates new ones on load and exported files leave them out (`toPortable()` in `store.js`).
+generates new ones on load and exported files leave them out (`toPortable()` in `store.ts`).
 
 ## Rendering
 
-`computeRects()` turns the tree into screen fractions for every pane and divider. `app.js` keeps one
+`computeRects()` turns the tree into screen fractions for every pane and divider. `app.ts` keeps one
 `Pane` per pane id and one divider element per split id inside a single `#stage`, positioned
 absolutely. A render only creates, removes or repositions elements; it never moves an iframe to a new
 parent, because that reloads it.
 
-Data flow: user action → pure function in `layout.js` → `setRoot()` in `app.js` → save to
-localStorage (`store.js`) → `render()`. Divider drags render on every move and save once at the end.
+Data flow: user action → pure function in `layout.ts` → `setRoot()` in `app.ts` → save to
+localStorage (`store.ts`) → `render()`. Divider drags render on every move and save once at the end.
 
 ## Persistence
 
 The layout belongs to the browser showing it (localStorage key `dashboard.layout.v1`). With no saved
 layout, `store.load()` fetches an optional `layout.json` beside `index.html`, then falls back to a
-single empty pane. There is no server-side state; the image is static files only.
+single empty pane. There is no server-side state; the image serves static files only.
 
 ## Browser limits that shape the design
 

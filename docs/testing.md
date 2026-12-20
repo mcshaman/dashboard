@@ -2,19 +2,21 @@
 
 ## Unit tests
 
-- `npm test` runs `node --test test/*.test.js` with Node's built-in runner and `node:assert/strict`.
-	No test dependencies.
-- Tests live in `test/`, named `<module>.test.js` after the module in `public/js/` they cover.
-- Any change to `public/js/layout.js` needs tests: it holds all layout logic and is pure, so it is
+- `npm test` runs `node --test test/*.test.ts` with Node's built-in runner and `node:assert/strict`.
+	Node strips the types itself, so tests run on the sources with no compile step and no test
+	dependencies. Node does not type-check: run `npm run typecheck` too, which covers `test/`.
+- Tests live in `test/`, named `<module>.test.ts` after the module in `src/` they cover. Narrow
+	layout nodes with the `asSplit()` / `asPane()` helpers rather than casting.
+- Any change to `src/layout.ts` needs tests: it holds all layout logic and is pure, so it is
 	cheap to test thoroughly. Cover the edge cases (last pane, clamping, untrusted input).
-- Modules that touch the DOM (`app.js`, `pane.js`) are not unit tested. Keep logic out of them and
-	in `layout.js` or `store.js` where it can be tested.
+- Modules that touch the DOM (`app.ts`, `pane.ts`) are not unit tested. Keep logic out of them and
+	in `layout.ts` or `store.ts` where it can be tested.
 
 ## Checking the UI
 
 For UI changes, run the app and check it in a browser, in both edit and view mode:
 
-1. Serve `public/` (`npm start`) and open it.
+1. Build and serve `dist/` (`npm start`) and open it.
 2. Check: split both ways, drag a divider, close a pane, swap and rotate, back/forward, reload the
 	page (the layout must come back), and that existing iframes do not reload when the layout
 	changes.

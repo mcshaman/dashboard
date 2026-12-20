@@ -1,25 +1,47 @@
-import { icons } from './icons.js';
+import { icons, type IconName } from './icons.ts';
+import type { PaneNode, PanePatch, Rect } from './layout.ts';
 
 const REFRESH_CHOICES = [0, 1, 5, 15, 30, 60];
+
+export type PaneAction = 'split-row' | 'split-column' | 'close' | 'swap' | 'rotate';
+
+export interface PaneHandlers {
+	onChange(id: string, patch: PanePatch): void;
+	onAction(action: PaneAction, id: string): void;
+}
 
 // One pane on screen: an iframe plus a toolbar that only shows in edit mode.
 // The pane never moves in the DOM (that would reload the iframe); the app
 // just repositions it with setRect().
 export class Pane {
-	constructor(model, handlers) {
+	readonly id: string;
+	readonly el: HTMLElement;
+
+	private readonly handlers: PaneHandlers;
+	private url: string | null = null;
+	private history: string[] = []; // URLs this pane has shown, for back / forward
+	private index = -1;
+	private refresh = 0;
+	private timer: ReturnType<typeof setInterval> | undefined;
+
+	private readonly input: HTMLInputElement;
+	private readonly frame: HTMLIFrameElement;
+	private readonly refreshSelect: HTMLSelectElement;
+	private readonly backBtn: HTMLButtonElement;
+	private readonly forwardBtn: HTMLButtonElement;
+	private readonly reloadBtn: HTMLButtonElement;
+	private readonly swapBtn: HTMLButtonElement;
+	private readonly rotateBtn: HTMLButtonElement;
+
+	constructor(model: PaneNode, handlers: PaneHandlers) {
 		this.id = model.id;
 		this.handlers = handlers;
-		this.url = null;
-		this.history = [];   // URLs this pane has shown, for back / forward
-		this.index = -1;
-		this.refresh = 0;
-		this.timer = null;
 
 		this.el = document.createElement('section');
 		this.el.className = 'pane';
 
-		this.bar = document.createElement('div');
-		this.bar.className = 'pane-bar';
+		const bar = document.createElement('div');
+		bar.className = 'pane-bar';
 
 		this.input = document.createElement('input');
 		this.input.type = 'text';
@@ -29,9 +51,14 @@ export class Pane {
 		this.input.setAttribute('aria-label', 'Page address');
 		this.input.addEventListener('keydown', (e) => {
 			if (e.key === 'Enter') this.submit();
-			if (e.key === 'Escape') { this.input.value = this.url ?? ''; this.input.blur(); }
+			if (e.key === 'Escape') {
+				this.input.value = this.url ?? '';
+				this.input.blur();
+			}
 		});
-		this.input.addEventListener('blur', () => { this.input.value = this.url ?? ''; });
+		this.input.addEventListener('blur', () => {
+			this.input.value = this.url ?? '';
+		});
 
 		this.backBtn = this.button('back', 'Back', () => this.go(-1));
 		this.forwardBtn = this.button('forward', 'Forward', () => this.go(1));
@@ -48,7 +75,7 @@ export class Pane {
 
 		this.swapBtn = this.button('swap', 'Swap with neighbour', () => this.handlers.onAction('swap', this.id));
 		this.rotateBtn = this.button('rotate', 'Rotate split', () => this.handlers.onAction('rotate', this.id));
-		this.bar.append(
+		bar.append(
 			this.backBtn,
 			this.forwardBtn,
 			this.reloadBtn,
@@ -65,15 +92,15 @@ export class Pane {
 		this.frame.allow = 'fullscreen; autoplay; clipboard-write';
 		this.frame.title = 'Dashboard pane';
 
-		this.empty = document.createElement('div');
-		this.empty.className = 'pane-empty';
-		this.empty.textContent = 'Empty pane';
+		const empty = document.createElement('div');
+		empty.className = 'pane-empty';
+		empty.textContent = 'Empty pane';
 
-		this.el.append(this.bar, this.frame, this.empty);
+		this.el.append(bar, this.frame, empty);
 		this.update(model);
 	}
 
-	button(icon, title, onClick) {
+	private button(icon: IconName, title: string, onClick: () => void): HTMLButtonElement {
 		const btn = document.createElement('button');
 		btn.type = 'button';
 		btn.title = title;
@@ -83,13 +110,12 @@ export class Pane {
 		return btn;
 	}
 
-	submit() {
+	private submit(): void {
 		this.handlers.onChange(this.id, { url: this.input.value });
 		this.input.blur();
 	}
 
-	update(model) {
-		this.model = model;
+	update(model: PaneNode): void {
 		if (model.url !== this.url) {
 			this.record(model.url);
 			this.load(model.url);
@@ -99,30 +125,31 @@ export class Pane {
 
 	// History only covers URLs set from the toolbar: the browser does not let
 	// the dashboard see navigation inside a cross-origin iframe.
-	record(url) {
+	private record(url: string): void {
 		if (!url || this.history[this.index] === url) return;
 		this.history = this.history.slice(0, this.index + 1);
 		this.history.push(url);
 		this.index = this.history.length - 1;
 	}
 
-	go(step) {
+	private go(step: number): void {
 		const target = this.index + step;
-		if (target < 0 || target >= this.history.length) return;
+		const url = this.history[target];
+		if (url === undefined) return;
 		this.index = target;
-		this.handlers.onChange(this.id, { url: this.history[target] });
+		this.handlers.onChange(this.id, { url });
 	}
 
 	// Reloads the pane's URL. A page the user clicked through to inside the
 	// iframe is replaced by the pane's URL, which suits a dashboard screen.
-	reload() {
+	private reload(): void {
 		if (this.url) this.frame.src = this.url;
 	}
 
-	schedule(minutes) {
+	private schedule(minutes: number): void {
 		this.refresh = minutes;
 		clearInterval(this.timer);
-		this.timer = minutes > 0 ? setInterval(() => this.reload(), minutes * 60_000) : null;
+		this.timer = minutes > 0 ? setInterval(() => this.reload(), minutes * 60_000) : undefined;
 		const value = String(minutes);
 		if (![...this.refreshSelect.options].some((o) => o.value === value)) {
 			this.refreshSelect.add(new Option(`${minutes} min`, value));
@@ -130,13 +157,13 @@ export class Pane {
 		this.refreshSelect.value = value;
 	}
 
-	updateButtons() {
+	private updateButtons(): void {
 		this.backBtn.disabled = this.index <= 0;
 		this.forwardBtn.disabled = this.index >= this.history.length - 1;
 		this.reloadBtn.disabled = !this.url;
 	}
 
-	load(url) {
+	private load(url: string): void {
 		this.url = url;
 		this.el.classList.toggle('is-empty', !url);
 		if (document.activeElement !== this.input) this.input.value = url;
@@ -145,12 +172,12 @@ export class Pane {
 		this.updateButtons();
 	}
 
-	setHasParent(hasParent) {
+	setHasParent(hasParent: boolean): void {
 		this.swapBtn.disabled = !hasParent;
 		this.rotateBtn.disabled = !hasParent;
 	}
 
-	setRect({ x, y, w, h }) {
+	setRect({ x, y, w, h }: Rect): void {
 		const s = this.el.style;
 		s.left = `${x * 100}%`;
 		s.top = `${y * 100}%`;
@@ -158,11 +185,11 @@ export class Pane {
 		s.height = `${h * 100}%`;
 	}
 
-	focusInput() {
+	focusInput(): void {
 		this.input.focus();
 	}
 
-	destroy() {
+	destroy(): void {
 		clearInterval(this.timer);
 		this.el.remove();
 	}

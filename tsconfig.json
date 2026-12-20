@@ -1,0 +1,23 @@
+{
+	// Type-checks src/ and test/ (npm run typecheck). Builds use tsconfig.build.json.
+	"compilerOptions": {
+		"target": "es2022",
+		"module": "esnext",
+		"moduleResolution": "bundler",
+		"lib": ["es2023", "dom", "dom.iterable"],
+		"types": ["node"],
+		"strict": true,
+		"noUncheckedIndexedAccess": true,
+		"noImplicitOverride": true,
+		"noFallthroughCasesInSwitch": true,
+		// Only syntax Node can strip, so tests run on the .ts sources directly.
+		"erasableSyntaxOnly": true,
+		"verbatimModuleSyntax": true,
+		// Import with .ts extensions (as Node requires); emitted JS imports .js.
+		"allowImportingTsExtensions": true,
+		"rewriteRelativeImportExtensions": true,
+		"skipLibCheck": true,
+		"noEmit": true
+	},
+	"include": ["src", "test"]
+}

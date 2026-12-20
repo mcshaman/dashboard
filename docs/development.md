@@ -2,13 +2,20 @@
 
 ## Setup
 
-Node.js 20+ is needed only for the tests; Docker only for building the image. There is nothing to
-install: `npm test` uses Node built-ins.
+Node.js 22.18+ (it runs TypeScript natively) and `npm ci` for the dev tools (`typescript`,
+`@types/node`). Docker only for building the image.
+
+| Command | What it does |
+| --- | --- |
+| `npm run typecheck` | `tsc` over `src/` and `test/` with `tsconfig.json`, no output |
+| `npm test` | `node --test test/*.test.ts` on the sources |
+| `npm run build` | `tsc -p tsconfig.build.json` to `dist/js/`, then copies `public/` into `dist/` |
+| `npm start` | build, then serve `dist/` |
 
 ## Run locally
 
-- `npm start` serves `public/` on <http://localhost:8080> (uses `npx http-server` with caching off).
-	Any static file server works.
+- `npm start` builds and serves `dist/` on <http://localhost:8080> (uses `npx http-server` with
+	caching off). Re-run it after changing `src/` or `public/`. `dist/` is ignored by git.
 - To try a default layout, copy `layout.example.json` to `public/layout.json`, clear the site's
 	localStorage (or press Reset in edit mode) and reload. Don't commit `public/layout.json`: it would
 	become everyone's default.
@@ -18,12 +25,18 @@ install: `npm test` uses Node built-ins.
 
 `.github/workflows/ci.yml` runs on pushes to `main`, `v*` tags and pull requests:
 
-1. `test` runs `npm test`.
+1. `test` runs `npm ci`, `npm run typecheck`, `npm test` and `npm run build`.
 2. `image` builds `linux/amd64`, `linux/arm64` and `linux/arm/v7` with Buildx and pushes to
 	`ghcr.io/mcshaman/dashboard` (not for pull requests). Tags: `latest` on `main`, `sha-<short>`,
 	and `X.Y.Z` / `X.Y` for `vX.Y.Z` tags.
 
 Release process: see [git-workflow.md](git-workflow.md#branches-and-releases).
+
+## Docker image
+
+The `Dockerfile` has two stages: `node:lts-alpine` runs `npm ci` and `npm run build` on the build
+machine's own architecture, then `dist/` is copied into `nginx-unprivileged`. Only the files listed
+in `.dockerignore` reach the build.
 
 ## Deployment
 

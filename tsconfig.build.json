@@ -1,0 +1,13 @@
+{
+	// Compiles src/ to browser JavaScript in dist/js (npm run build).
+	"extends": "./tsconfig.json",
+	"compilerOptions": {
+		"types": [],
+		"noEmit": false,
+		"rootDir": "src",
+		"outDir": "dist/js",
+		"sourceMap": true,
+		"inlineSources": true
+	},
+	"include": ["src"]
+}

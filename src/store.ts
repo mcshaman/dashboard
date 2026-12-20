@@ -1,11 +1,16 @@
-import { parseLayout, createPane } from './layout.js';
+import { parseLayout, createPane, type Dir, type LayoutNode } from './layout.ts';
 
 // The layout lives in this browser's localStorage. When there is none, the
 // optional layout.json next to index.html is the default (mount one into the
 // container to pre-configure a screen), and failing that a single empty pane.
 const KEY = 'dashboard.layout.v1';
 
-export function save(root) {
+/** A layout as written to a file: no ids, which are regenerated on load. */
+export type PortableNode =
+	| { type: 'pane'; url: string; refresh: number }
+	| { type: 'split'; dir: Dir; ratio: number; a: PortableNode; b: PortableNode };
+
+export function save(root: LayoutNode): void {
 	try {
 		localStorage.setItem(KEY, JSON.stringify(root));
 	} catch (err) {
@@ -13,7 +18,7 @@ export function save(root) {
 	}
 }
 
-export async function load() {
+export async function load(): Promise<LayoutNode> {
 	const saved = localStorage.getItem(KEY);
 	if (saved) {
 		try {
@@ -25,7 +30,7 @@ export async function load() {
 	return loadDefault();
 }
 
-export async function loadDefault() {
+export async function loadDefault(): Promise<LayoutNode> {
 	try {
 		const res = await fetch('layout.json', { cache: 'no-store' });
 		if (res.ok) return parseLayout(await res.json());
@@ -35,28 +40,33 @@ export async function loadDefault() {
 	return createPane();
 }
 
-export function clear() {
+export function clear(): void {
 	localStorage.removeItem(KEY);
 }
 
-// Only what a layout file needs: no ids, which are regenerated on load.
-export function toPortable(node) {
+export function toPortable(node: LayoutNode): PortableNode {
 	return node.type === 'pane'
 		? { type: 'pane', url: node.url, refresh: node.refresh }
-		: { type: 'split', dir: node.dir, ratio: Math.round(node.ratio * 1000) / 1000, a: toPortable(node.a), b: toPortable(node.b) };
+		: {
+			type: 'split',
+			dir: node.dir,
+			ratio: Math.round(node.ratio * 1000) / 1000,
+			a: toPortable(node.a),
+			b: toPortable(node.b),
+		};
 }
 
-export function exportFile(root) {
-	const blob = new Blob([`${JSON.stringify(toPortable(root), null, '\t')}\n`], { type: 'application/json' });
+export function exportFile(root: LayoutNode): void {
+	const json = `${JSON.stringify(toPortable(root), null, '\t')}\n`;
 	const link = document.createElement('a');
-	link.href = URL.createObjectURL(blob);
+	link.href = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
 	link.download = 'layout.json';
 	link.click();
 	setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
 // Resolves with the parsed layout, or rejects if the file is not a layout.
-export function importFile() {
+export function importFile(): Promise<LayoutNode> {
 	return new Promise((resolve, reject) => {
 		const input = document.createElement('input');
 		input.type = 'file';

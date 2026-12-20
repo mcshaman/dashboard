@@ -1,24 +1,37 @@
 # Coding conventions
 
-## No build step, no runtime dependencies
+## Minimal tooling, no runtime dependencies
 
-The app is the files in `public/` exactly as served: plain HTML, CSS and native ES modules. Do not add
-a bundler, framework, transpiler or npm runtime dependency; they would make the image and the code
-harder to keep minimal. Dev-only tooling needs a good reason too, since `npm test` uses only Node's
-built-in test runner.
+The app is TypeScript in `src/`, compiled file-for-file by `tsc` into native ES modules in `dist/js/`,
+plus `public/` (HTML, CSS) copied as is. Do not add a bundler, framework or npm runtime dependency;
+they would make the image and the code harder to keep minimal. Dev-only tooling needs a good reason
+too: today it is `typescript` and `@types/node`, and `npm test` uses only Node's built-in test
+runner.
 
-## JavaScript
+## TypeScript
 
-- ES modules with explicit `.js` extensions in imports; `const` by default; tab indentation, single
-	quotes, semicolons (see `.editorconfig`).
-- Keep `public/js/layout.js` pure: no DOM, no globals, no mutation of its inputs. Every layout change
+- ES modules; import local files with their `.ts` extension (`tsc` rewrites them to `.js`).
+	`const` by default; tab indentation, single quotes, semicolons (see `.editorconfig`).
+
+- `tsconfig.json` is strict, with `noUncheckedIndexedAccess`. Fix type errors rather than casting;
+	use `as` only at a boundary with untrusted data, and narrow from `unknown` there.
+- Erasable syntax only (`erasableSyntaxOnly`): no `enum`, `namespace` or constructor parameter
+	properties. Node strips types to run the tests, and cannot run anything else.
+- Use `import type` for type-only imports (`verbatimModuleSyntax`).
+- Use union types of string literals instead of enums (e.g. `Dir`, `PaneAction`).
+- Model the layout with the types in `src/layout.ts` (`LayoutNode`, `PaneNode`, `SplitNode`) and
+	narrow on `type`.
+
+## Code rules
+
+- Keep `src/layout.ts` pure: no DOM, no globals, no mutation of its inputs. Every layout change
 	is a function that returns a new tree. This is what makes it testable under Node.
-- Never move a pane's element in the DOM. Moving an iframe reloads it, so `app.js` keys elements by
+- Never move a pane's element in the DOM. Moving an iframe reloads it, so `app.ts` keys elements by
 	id and only repositions them. A change that rebuilds or reparents panes is a bug.
 - Treat every layout as untrusted (localStorage, imported files, `layout.json`): pass it through
 	`parseLayout()`, and pass every URL through `normaliseUrl()`, which allows only `http(s)` and
 	same-origin paths.
-- Never put user data in `innerHTML`. `icons.js` strings are static; everything else uses
+- Never put user data in `innerHTML`. `icons.ts` strings are static; everything else uses
 	`textContent`, properties or `setAttribute`.
 - Comments explain why (browser limits, non-obvious constraints), not what the next line does.
 

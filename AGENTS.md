@@ -1,14 +1,15 @@
 # dashboard
 
 A minimal, self-hosted web page that shows several websites on one screen in resizable split panes,
-for a kiosk display. Vanilla HTML/CSS/ES modules in `public/` with no build step and no runtime
-dependencies, served by nginx in a Docker image published to GHCR by GitHub Actions.
+for a kiosk display. TypeScript in `src/` compiled by `tsc` to plain ES modules (no framework, no
+bundler, no runtime dependencies), with `public/` HTML/CSS, served by nginx in a Docker image
+published to GHCR by GitHub Actions.
 
 ## Quality Gates
 
 Before reporting a change complete:
 
-1. `npm test` passes.
+1. `npm run typecheck` and `npm test` pass.
 2. UI changes: run the app (`npm start`) and check the change in a browser, in edit and view mode
 	(checklist in [testing.md](docs/testing.md#checking-the-ui)).
 3. `Dockerfile` / `docker/nginx.conf` changes: build and run the image and check the page and
@@ -16,16 +17,18 @@ Before reporting a change complete:
 
 ## Domain Concepts
 
-- **Pane** — a leaf of the layout tree showing one site in an iframe (`public/js/pane.js`).
+- **Pane** — a leaf of the layout tree showing one site in an iframe (`src/pane.ts`).
 - **Split** — a tree node dividing its space between two children, `dir` `row` (side by side) or
-	`column` (stacked), sized by `ratio` (`public/js/layout.js`).
+	`column` (stacked), sized by `ratio` (`src/layout.ts`).
 - **Edit mode / view mode** — `body.editing` shows toolbars and dividers; view mode shows only the
 	sites and a fading corner toggle.
 
 ## Conventions
 
-- No bundler, framework or runtime dependency; the files in `public/` are what is served.
-- Keep `public/js/layout.js` pure (no DOM, no mutation) and covered by tests in `test/`.
+- No bundler, framework or runtime dependency; `tsc` is the only build tool.
+- Strict TypeScript with erasable syntax only (no enums, namespaces or parameter properties), so
+	Node can run the sources; import local modules with the `.ts` extension.
+- Keep `src/layout.ts` pure (no DOM, no mutation) and covered by tests in `test/`.
 - Never reparent a pane's element: moving an iframe reloads it.
 - Treat every layout and URL as untrusted: go through `parseLayout()` and `normaliseUrl()`.
 - Commit by concept, with Conventional Commit messages ([git-workflow.md](docs/git-workflow.md)).

@@ -1,7 +1,7 @@
 // Small inline SVG icons, so the UI does not depend on which glyphs the
 // kiosk's fonts happen to have. Strings are static: never interpolate data.
 
-const svg = (body) =>
+const svg = (body: string): string =>
 	`<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
 
 export const icons = {
@@ -15,4 +15,6 @@ export const icons = {
 	close: svg('<path d="M4 4l8 8M12 4l-8 8"/>'),
 	edit: svg('<rect x="2" y="2" width="12" height="12" rx="1.5"/><path d="M8 2v12M2 8h6"/>'),
 	done: svg('<path d="M3 8.5l3 3 7-7"/>'),
-};
+} as const;
+
+export type IconName = keyof typeof icons;

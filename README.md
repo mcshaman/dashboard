@@ -9,7 +9,8 @@ hide every control so only the sites are visible.
 - Each pane has an address bar, back, forward, reload and an optional auto-refresh.
 - In view mode, all you see is a faint button in the bottom-right corner, and it fades
 	out completely when nobody is touching the screen.
-- No build step, no dependencies: plain HTML, CSS and ES modules served by nginx.
+- No framework and no runtime dependencies: TypeScript compiled to plain ES modules, with HTML
+	and CSS, served by nginx.
 
 ## Run it
 
@@ -79,24 +80,28 @@ a saved layout keeps it until you press Reset.
 
 ## Develop
 
-Requires Node.js 20+ for the tests only; the app itself has no dependencies.
+Requires Node.js 22.18+ (which runs TypeScript natively, so the tests need no compile step). The
+only dependencies are dev tools: `typescript` and `@types/node`.
 
 ```sh
-npm test          # unit tests for the layout model (node --test)
-npm start         # serve public/ on http://localhost:8080
+npm ci            # install the dev tools
+npm run typecheck # tsc over src/ and test/
+npm test          # unit tests (node --test runs the .ts files directly)
+npm start         # build to dist/ and serve it on http://localhost:8080
 docker build -t dashboard .
 docker run --rm -p 8080:8080 dashboard
 ```
 
-The code is in `public/`:
+TypeScript is in `src/` and compiles to `dist/js/`; `public/` holds `index.html` and the CSS,
+copied to `dist/` as they are:
 
 | File | Role |
 | --- | --- |
-| `js/layout.js` | Pure layout tree: split, close, resize, swap, rotate, rectangles, validation |
-| `js/app.js` | Renders the tree, dividers, edit mode and corner controls |
-| `js/pane.js` | One pane: iframe, toolbar, history, auto-refresh |
-| `js/store.js` | localStorage, `layout.json` default, export / import |
-| `js/icons.js` | Inline SVG icons |
+| `src/layout.ts` | Pure layout tree: split, close, resize, swap, rotate, rectangles, validation |
+| `src/app.ts` | Renders the tree, dividers, edit mode and corner controls |
+| `src/pane.ts` | One pane: iframe, toolbar, history, auto-refresh |
+| `src/store.ts` | localStorage, `layout.json` default, export / import |
+| `src/icons.ts` | Inline SVG icons |
 
 ## Releases
 

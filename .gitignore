@@ -5,3 +5,4 @@ node_modules/
 
 # Local default layout for testing; would become everyone's default
 public/layout.json
+dist/

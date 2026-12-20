@@ -12,7 +12,7 @@ concepts, commit them one at a time, in an order where every commit works on its
 
 - Types used here: `feat`, `fix`, `refactor`, `test`, `docs`, `build` (Dockerfile, nginx), `ci`
 	(workflows), `chore`.
-- Optional scopes: `layout` (`public/js/layout.js`), `ui` (panes, dividers, controls), `store`.
+- Optional scopes: `layout` (`src/layout.ts`), `ui` (panes, dividers, controls), `store`.
 - Summary in the imperative, lower case, no full stop, under ~70 characters.
 - Add a body when the why isn't obvious from the summary: wrap at ~72 characters.
 

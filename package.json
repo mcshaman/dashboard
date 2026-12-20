@@ -5,10 +5,16 @@
 	"description": "Minimal self-hosted split-screen dashboard that shows several websites in one window.",
 	"type": "module",
 	"scripts": {
-		"test": "node --test test/*.test.js",
-		"start": "npx --yes http-server public -p 8080 -c-1"
+		"build": "rm -rf dist && tsc -p tsconfig.build.json && cp -R public/. dist/",
+		"typecheck": "tsc -p tsconfig.json",
+		"test": "node --test test/*.test.ts",
+		"start": "npm run build && npx --yes http-server dist -p 8080 -c-1"
 	},
 	"engines": {
-		"node": ">=20"
+		"node": ">=22.18"
+	},
+	"devDependencies": {
+		"@types/node": "^26.6.12",
+		"typescript": "^7.1.2"
 	}
 }
