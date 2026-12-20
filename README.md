@@ -69,7 +69,8 @@ a saved layout keeps it until you press Reset.
 
 - **Some sites refuse to be framed.** A site that sends `X-Frame-Options: DENY` or a CSP
 	`frame-ancestors` rule shows as a blank or error pane. Nothing in the page can override
-	that. If the site is yours, allow the dashboard's origin in `frame-ancestors`.
+	that. See [Sites that refuse to be framed](#sites-that-refuse-to-be-framed) for ways
+	around it.
 - **Back is for the whole screen, not one pane.** Browsers hide what happens inside another
 	site's frame, so the dashboard cannot tell a pane to go back. The browser's own Back
 	(Alt+← or ⌘[, a mouse back button, a back swipe) does undo a link clicked inside a
@@ -82,7 +83,63 @@ a saved layout keeps it until you press Reset.
 	`https`.
 - **Logins inside panes** rely on the framed site's cookies. Browsers that block
 	third-party cookies may log you out of framed sites. Sign in to each site directly in
-	the same browser first, or allow its cookies for the kiosk browser.
+	the same browser first, or allow its cookies for the kiosk browser (see the end of the
+	next section).
+
+
+### Sites that refuse to be framed
+
+Many sites, especially ones with a login, tell browsers not to show them inside another
+page. It protects their users from *clickjacking*, where a hostile page frames a real site
+invisibly and tricks people into clicking its buttons. The site does this with a response
+header:
+
+- `X-Frame-Options: DENY` (never) or `SAMEORIGIN` (only from the same site), or
+- `Content-Security-Policy: frame-ancestors …`, listing the sites allowed to frame it.
+
+A blocked pane is blank or shows "refused to connect". To confirm, open the browser's
+developer console, which says why, or check the headers from a terminal:
+
+```sh
+curl -sI https://example.com | grep -i -E 'x-frame-options|content-security-policy'
+```
+
+Chrome and Firefox have no setting to turn this check off. These are the ways around it,
+best first:
+
+1. **Allow the dashboard, if you run the site.** Remove `X-Frame-Options` and add the
+	dashboard's address to `frame-ancestors`, e.g.
+	`Content-Security-Policy: frame-ancestors 'self' http://192.168.1.20:8080`. Many
+	self-hosted tools have a switch for it: Grafana, for example, has `allow_embedding =
+	true` in `grafana.ini`. Only the dashboard can then frame the site, and no protection is
+	lost.
+2. **Use the service's embed or kiosk view.** Hosted services often offer a public share
+	link, an "embed" URL or a TV/kiosk mode, made to be framed. Look in the service's sharing
+	or display settings.
+3. **Remove the headers in the kiosk browser with an extension.** An extension can strip
+	`X-Frame-Options` and `Content-Security-Policy` from responses before the browser checks
+	them. Things to know:
+	- Install it only in the browser on the display, never in one you use day to day: it
+		switches off a protection for those sites.
+	- Limit it to the sites you need, and ideally to pages framed by the dashboard. Many
+		"ignore X-Frame-Options" extensions in the stores ask to read and change data on every
+		website; prefer one whose rules you can read and restrict.
+	- Extensions can't edit part of a header, so the framed sites lose their whole
+		`Content-Security-Policy`, not only the framing rule.
+	- An unsigned extension you write yourself loads permanently in Chrome with Developer mode
+		and "Load unpacked". Firefox keeps unsigned extensions only in Developer Edition, ESR or
+		Nightly; otherwise sign it, free, through addons.mozilla.org.
+4. **A reverse proxy that strips the headers.** Possible, but it usually breaks logins
+	(cookies and redirects point at the real site), routes your sessions through another
+	server, and may be against the service's terms. Use it only for sites you control, where
+	option 1 is simpler anyway.
+
+A framed site that loads but keeps showing its login page has a different problem: the
+browser is blocking its cookies inside the frame (third-party cookies). Allow third-party
+cookies for that site in the kiosk browser: in Chrome under **Settings → Privacy and security
+→ Third-party cookies → Sites allowed to use third-party cookies**, in Firefox through the
+shield icon in the address bar or **Settings → Privacy & Security → Cookies and Site Data →
+Manage Exceptions**.
 
 ## Develop
 
