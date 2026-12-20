@@ -19,16 +19,12 @@ export class Pane {
 
 	private readonly handlers: PaneHandlers;
 	private url: string | null = null;
-	private history: string[] = []; // URLs this pane has shown, for back / forward
-	private index = -1;
 	private refresh = 0;
 	private timer: ReturnType<typeof setInterval> | undefined;
 
 	private readonly input: HTMLInputElement;
 	private readonly frame: HTMLIFrameElement;
 	private readonly refreshSelect: HTMLSelectElement;
-	private readonly backBtn: HTMLButtonElement;
-	private readonly forwardBtn: HTMLButtonElement;
 	private readonly reloadBtn: HTMLButtonElement;
 	private readonly swapBtn: HTMLButtonElement;
 	private readonly rotateBtn: HTMLButtonElement;
@@ -60,9 +56,7 @@ export class Pane {
 			this.input.value = this.url ?? '';
 		});
 
-		this.backBtn = this.button('back', 'Back', () => this.go(-1));
-		this.forwardBtn = this.button('forward', 'Forward', () => this.go(1));
-		this.reloadBtn = this.button('reload', 'Reload', () => this.reload());
+		this.reloadBtn = this.button('reload', 'Back to this pane\'s URL', () => this.reload());
 
 		this.refreshSelect = document.createElement('select');
 		this.refreshSelect.title = 'Auto-refresh';
@@ -76,8 +70,6 @@ export class Pane {
 		this.swapBtn = this.button('swap', 'Swap with neighbour', () => this.handlers.onAction('swap', this.id));
 		this.rotateBtn = this.button('rotate', 'Rotate split', () => this.handlers.onAction('rotate', this.id));
 		bar.append(
-			this.backBtn,
-			this.forwardBtn,
 			this.reloadBtn,
 			this.input,
 			this.refreshSelect,
@@ -116,34 +108,29 @@ export class Pane {
 	}
 
 	update(model: PaneNode): void {
-		if (model.url !== this.url) {
-			this.record(model.url);
-			this.load(model.url);
-		}
+		if (model.url !== this.url) this.load(model.url);
 		if (model.refresh !== this.refresh) this.schedule(model.refresh);
-	}
-
-	// History only covers URLs set from the toolbar: the browser does not let
-	// the dashboard see navigation inside a cross-origin iframe.
-	private record(url: string): void {
-		if (!url || this.history[this.index] === url) return;
-		this.history = this.history.slice(0, this.index + 1);
-		this.history.push(url);
-		this.index = this.history.length - 1;
-	}
-
-	private go(step: number): void {
-		const target = this.index + step;
-		const url = this.history[target];
-		if (url === undefined) return;
-		this.index = target;
-		this.handlers.onChange(this.id, { url });
 	}
 
 	// Reloads the pane's URL. A page the user clicked through to inside the
 	// iframe is replaced by the pane's URL, which suits a dashboard screen.
 	private reload(): void {
-		if (this.url) this.frame.src = this.url;
+		if (this.url) this.navigate(this.url);
+	}
+
+	// Point the iframe at a URL without adding a browser history entry.
+	//
+	// The browser keeps one history for the page and all its frames, and its
+	// Back button is how a user undoes an accidental click inside a pane. If
+	// the dashboard's own navigation (new URL, reload, auto-refresh) added
+	// entries, Back would undo those instead. location.replace() is one of the
+	// few things a page may do to a cross-origin frame, and it adds no entry.
+	// Before the iframe is in the document there is no window yet, and setting
+	// src for that first load adds no entry either.
+	private navigate(url: string): void {
+		const win = this.frame.contentWindow;
+		if (win) win.location.replace(url);
+		else this.frame.src = url;
 	}
 
 	private schedule(minutes: number): void {
@@ -157,19 +144,12 @@ export class Pane {
 		this.refreshSelect.value = value;
 	}
 
-	private updateButtons(): void {
-		this.backBtn.disabled = this.index <= 0;
-		this.forwardBtn.disabled = this.index >= this.history.length - 1;
-		this.reloadBtn.disabled = !this.url;
-	}
-
 	private load(url: string): void {
 		this.url = url;
 		this.el.classList.toggle('is-empty', !url);
 		if (document.activeElement !== this.input) this.input.value = url;
-		if (url) this.frame.src = url;
-		else this.frame.removeAttribute('src');
-		this.updateButtons();
+		this.navigate(url || 'about:blank');
+		this.reloadBtn.disabled = !url;
 	}
 
 	setHasParent(hasParent: boolean): void {

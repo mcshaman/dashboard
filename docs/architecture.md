@@ -4,7 +4,7 @@
 src/                 TypeScript sources, compiled to dist/js/
 ├─ app.ts            entry point: renders the tree, dividers, edit mode, corner tools
 ├─ layout.ts         pure layout tree model and its types (tested)
-├─ pane.ts           one pane: iframe, toolbar, history, auto-refresh
+├─ pane.ts           one pane: iframe, toolbar, auto-refresh
 ├─ store.ts          persistence: localStorage, layout.json default, export / import
 └─ icons.ts          static inline SVG icons
 public/              static files copied to dist/ as they are
@@ -53,6 +53,10 @@ single empty pane. There is no server-side state; the image serves static files 
 ## Browser limits that shape the design
 
 - Sites that send `X-Frame-Options` or CSP `frame-ancestors` cannot be framed.
-- Navigation inside a cross-origin iframe is invisible to the page, so pane history only tracks URLs
-	set from the toolbar, and reload goes back to the pane's URL.
+- Navigation inside a cross-origin iframe is invisible to the page, and a page cannot step one
+	frame back. The browser's Back walks one history shared by the page and all its frames, so
+	it undoes the latest click in any pane. The dashboard keeps that history clean: `Pane`
+	navigates with `contentWindow.location.replace()` (allowed on cross-origin frames), so new
+	URLs, reloads and auto-refresh add no entries. Don't set `iframe.src` on a loaded pane, as
+	that adds an entry.
 - An `https` dashboard cannot frame `http` sites (mixed content).

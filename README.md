@@ -6,7 +6,7 @@ hide every control so only the sites are visible.
 
 - Split any pane left/right or top/bottom, drag the dividers to resize, swap or rotate
 	a split, close a pane to merge it into its neighbour.
-- Each pane has an address bar, back, forward, reload and an optional auto-refresh.
+- Each pane has an address bar, a button to return to its URL and an optional auto-refresh.
 - In view mode, all you see is a faint button in the bottom-right corner, and it fades
 	out completely when nobody is touching the screen.
 - No framework and no runtime dependencies: TypeScript compiled to plain ES modules, with HTML
@@ -32,10 +32,12 @@ works.
 	Double-click a divider to make the two sides equal.
 4. Tap the corner button (now a tick) to go back to **view mode**.
 
+Clicked a link inside a pane by mistake? Press the browser's Back (Alt+← or ⌘[, or a mouse
+back button) to undo it.
+
 | Toolbar button | What it does |
 | --- | --- |
-| ← → | Back / forward through the URLs you entered in this pane |
-| ↻ | Reload the pane's URL |
+| ↻ | Return the pane to its URL (reloads it) |
 | No refresh ▾ | Reload the pane automatically every 1–60 minutes |
 | ◫ / ⊟ | Split the pane left/right or top/bottom |
 | ⇄ | Swap the pane with its neighbour |
@@ -68,9 +70,13 @@ a saved layout keeps it until you press Reset.
 - **Some sites refuse to be framed.** A site that sends `X-Frame-Options: DENY` or a CSP
 	`frame-ancestors` rule shows as a blank or error pane. Nothing in the page can override
 	that. If the site is yours, allow the dashboard's origin in `frame-ancestors`.
-- **Back/forward only know the URLs you typed.** Browsers hide navigation inside a
-	cross-origin iframe from the page around it, so links you click inside a pane don't
-	appear in its history, and reload returns the pane to its URL.
+- **Back is for the whole screen, not one pane.** Browsers hide what happens inside another
+	site's frame, so the dashboard cannot tell a pane to go back. The browser's own Back
+	(Alt+← or ⌘[, a mouse back button, a back swipe) does undo a link clicked inside a
+	pane, but always the most recent click on the whole screen, whichever pane it was in.
+	The dashboard's own navigation (new URL, ↻, auto-refresh) adds no history, so Back only
+	steps through clicks inside panes. To return one pane to its URL, use ↻ in edit mode.
+	Pressing Back more times than there were clicks leaves the dashboard.
 - **Mixed content.** If the dashboard is served over `https`, panes with `http` URLs are
 	blocked. Serve the dashboard over plain `http` on your LAN, or put every site on
 	`https`.
@@ -99,7 +105,7 @@ copied to `dist/` as they are:
 | --- | --- |
 | `src/layout.ts` | Pure layout tree: split, close, resize, swap, rotate, rectangles, validation |
 | `src/app.ts` | Renders the tree, dividers, edit mode and corner controls |
-| `src/pane.ts` | One pane: iframe, toolbar, history, auto-refresh |
+| `src/pane.ts` | One pane: iframe, toolbar, auto-refresh |
 | `src/store.ts` | localStorage, `layout.json` default, export / import |
 | `src/icons.ts` | Inline SVG icons |
 
