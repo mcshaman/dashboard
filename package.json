@@ -1,0 +1,14 @@
+{
+  "name": "dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Minimal self-hosted split-screen dashboard that shows several websites in one window.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "start": "npx --yes http-server public -p 8080 -c-1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
