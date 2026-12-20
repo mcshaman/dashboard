@@ -9,6 +9,9 @@
 	layout nodes with the `asSplit()` / `asPane()` helpers rather than casting.
 - Any change to `src/layout.ts` needs tests: it holds all layout logic and is pure, so it is
 	cheap to test thoroughly. Cover the edge cases (last pane, clamping, untrusted input).
+- `test/css.test.ts` guards `public/css/app.css`: balanced braces, no rule written twice, and the
+	edit-mode toggle styling. Keep it passing when restyling; extend its parser if the CSS gains
+	`@media` blocks or nesting.
 - Modules that touch the DOM (`app.ts`, `pane.ts`) are not unit tested. Keep logic out of them and
 	in `layout.ts` or `store.ts` where it can be tested.
 
