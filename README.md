@@ -172,3 +172,7 @@ GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the
 builds the image on every push and pull request. Pushes to `main` publish
 `mcshaman/dashboard:latest` and `:sha-…`. Pushing a tag such as `v1.2.0`
 publishes `:1.2.0` and `:1.2`.
+
+## Licence
+
+[MIT](LICENSE)

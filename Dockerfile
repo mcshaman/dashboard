@@ -12,7 +12,8 @@ FROM nginxinc/nginx-unprivileged:stable-alpine
 
 LABEL org.opencontainers.image.title="dashboard" \
 	org.opencontainers.image.description="Minimal self-hosted split-screen dashboard that shows several websites in one window." \
-	org.opencontainers.image.source="https://github.com/mcshaman/dashboard"
+	org.opencontainers.image.source="https://github.com/mcshaman/dashboard" \
+	org.opencontainers.image.licenses="MIT"
 
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist/ /usr/share/nginx/html/
