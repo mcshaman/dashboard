@@ -1,0 +1,9 @@
+services:
+  dashboard:
+    image: ghcr.io/mcshaman/dashboard:latest
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+    # Optional default layout, used by any browser with no saved layout:
+    # volumes:
+    #   - ./layout.json:/usr/share/nginx/html/layout.json:ro
