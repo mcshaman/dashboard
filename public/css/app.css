@@ -165,3 +165,5 @@ body.editing #toggle { background: var(--accent); }
 
 /* Fade the toggle out completely when nobody is touching the screen. */
 body.idle:not(.editing) #toggle:not(:hover):not(:focus-visible) { opacity: 0; }
+
+.pane-bar select { flex: none; padding: 0 4px; cursor: pointer; }

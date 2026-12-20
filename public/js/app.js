@@ -11,8 +11,8 @@ const dividers = new Map();  // split id -> divider element
 let root;
 
 const paneHandlers = {
-  onNavigate(id, url) {
-    setRoot(L.updatePane(root, id, { url }));
+  onChange(id, patch) {
+    setRoot(L.updatePane(root, id, patch));
   },
   onAction(action, id) {
     const parent = L.parentOf(root, id);
