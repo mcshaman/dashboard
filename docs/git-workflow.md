@@ -21,7 +21,7 @@ Examples from this repo: `feat(layout): split-tree layout model with tests`,
 
 ## Branches and releases
 
-- `main` is always releasable: every push to it publishes `ghcr.io/mcshaman/dashboard:latest`.
+- `main` is always releasable: every push to it publishes `mcshaman/dashboard:latest`.
 - For anything larger than a small change, work on a branch (`feat/…`, `fix/…`) and open a pull
 	request; CI runs the tests and builds the image without pushing it.
 - Release by tagging `main` with a semver tag (`git tag v1.2.0 && git push origin v1.2.0`), which

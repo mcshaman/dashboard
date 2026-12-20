@@ -15,7 +15,7 @@ hide every control so only the sites are visible.
 ## Run it
 
 ```sh
-docker run -d --name dashboard -p 8080:8080 --restart unless-stopped ghcr.io/mcshaman/dashboard:latest
+docker run -d --name dashboard -p 8080:8080 --restart unless-stopped mcshaman/dashboard:latest
 ```
 
 Then open <http://localhost:8080> (or the server's address) on the display, ideally in
@@ -57,7 +57,7 @@ one into the container to set up a screen without touching it:
 ```sh
 docker run -d -p 8080:8080 \
 	-v "$PWD/layout.json:/usr/share/nginx/html/layout.json:ro" \
-	ghcr.io/mcshaman/dashboard:latest
+	mcshaman/dashboard:latest
 ```
 
 See [`layout.example.json`](layout.example.json) for the format. A browser that already has
@@ -107,5 +107,5 @@ copied to `dist/` as they are:
 
 GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the tests and
 builds the image on every push and pull request. Pushes to `main` publish
-`ghcr.io/mcshaman/dashboard:latest` and `:sha-…`. Pushing a tag such as `v1.2.0`
+`mcshaman/dashboard:latest` and `:sha-…`. Pushing a tag such as `v1.2.0`
 publishes `:1.2.0` and `:1.2`.

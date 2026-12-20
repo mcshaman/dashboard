@@ -3,7 +3,7 @@
 A minimal, self-hosted web page that shows several websites on one screen in resizable split panes,
 for a kiosk display. TypeScript in `src/` compiled by `tsc` to plain ES modules (no framework, no
 bundler, no runtime dependencies), with `public/` HTML/CSS, served by nginx in a Docker image
-published to GHCR by GitHub Actions.
+published to Docker Hub (`mcshaman/dashboard`) by GitHub Actions.
 
 ## Quality Gates
 

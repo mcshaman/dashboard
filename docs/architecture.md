@@ -18,7 +18,7 @@ tsconfig.json        strict type-check of src/ and test/
 tsconfig.build.json  emit settings for src/ -> dist/js/
 compose.yaml         example deployment
 layout.example.json  example layout file
-.github/workflows/   CI: type-check, tests, multi-arch image to GHCR
+.github/workflows/   CI: type-check, tests, multi-arch image to Docker Hub
 docs/                agent and contributor guidelines
 ```
 

@@ -1,6 +1,6 @@
 services:
   dashboard:
-    image: ghcr.io/mcshaman/dashboard:latest
+    image: mcshaman/dashboard:latest
     ports:
       - "8080:8080"
     restart: unless-stopped
