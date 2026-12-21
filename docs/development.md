@@ -29,6 +29,8 @@ Node.js 22.18+ (it runs TypeScript natively) and `npm ci` for the dev tools (`ty
 2. `image` builds `linux/amd64`, `linux/arm64` and `linux/arm/v7` with Buildx and pushes to
 	Docker Hub as `mcshaman/dashboard` (not for pull requests). Tags: `latest` on `main`, `sha-<short>`,
 	and `X.Y.Z` / `X.Y` for `vX.Y.Z` tags.
+3. `release` runs only for `v*` tags, after `image`: it creates the GitHub release with `gh`, using
+	the tagged commit's message and GitHub's generated change list as notes.
 
 Publishing needs a repository secret `DOCKERHUB_PUSH_TOKEN`: a Docker Hub personal access token for
 `mcshaman` with Read & Write scope (Docker Hub → Account settings → Personal access tokens, then
