@@ -17,6 +17,9 @@ Each commit holds one concept: a feature, a fix, a refactor, a docs change. Code
 that concept go in the same commit; unrelated changes go in separate ones. When a task covers several
 concepts, commit them one at a time, in an order where every commit works on its own.
 
+Pull requests are squash merged, so a pull request also holds one concept: it becomes one commit on
+`main`. The version bump and follow-up fixes can be separate commits on the branch.
+
 ## Commit messages
 
 [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): summary`.
@@ -33,7 +36,55 @@ Examples from this repo: `feat(layout): split-tree layout model with tests`,
 ## Branches and releases
 
 - `main` is always releasable: every push to it publishes `mcshaman/dashboard:latest`.
-- For anything larger than a small change, work on a branch (`feat/…`, `fix/…`) and open a pull
-	request; CI runs the tests and builds the image without pushing it.
-- Release by tagging `main` with a semver tag (`git tag v1.2.0 && git push origin v1.2.0`), which
-	publishes `:1.2.0` and `:1.2`. Bump `version` in `package.json` in the same commit as the tag.
+- Work on a branch (`feat/…`, `fix/…`) and open a pull request; CI runs the tests and builds the
+	image without pushing it.
+- **Squash merge** only, so each pull request is one commit on `main` with its own version.
+
+### Version bump
+
+Every pull request raises the version, as its last commit: `minor` for a feature, `patch` for
+anything else.
+
+```sh
+npm version minor --no-git-tag-version
+git commit -am "chore: bump version to X.Y.Z"
+```
+
+Don't tag on the branch: the squash makes a new commit, so the tag would point outside `main`. If
+another pull request took the version first, update from `main` and bump again.
+
+### Merge message
+
+The squash commit reuses the pull request's title and description, so write them there, not in the
+merge box. The description combines the messages of every commit on the branch, edited to describe
+the end result: leave out fixes to work from the same branch, and anything a later commit undid.
+
+1. Fix earlier work on the branch with `git commit --fixup <commit>`, then fold the fixes in before
+	pushing, so they never reach the description:
+
+	```sh
+	git rebase --autosquash main
+	```
+
+2. Create the pull request with all the commit messages filled in, then edit what is left:
+
+	```sh
+	git push -u origin HEAD
+	gh pr create --fill-verbose
+	gh pr edit
+	```
+
+An agent asked for a pull request description drafts it from all the commit messages, checked
+against the final diff (`git diff main...HEAD`), by the same rules.
+
+This needs the GitHub setting Settings → General → Pull Requests → Allow squash merging → default
+message "Pull request title and description".
+
+### Release
+
+After the merge, tag the squash commit, which publishes `:X.Y.Z` and `:X.Y`:
+
+```sh
+git switch main && git pull
+git tag -a vX.Y.Z -m vX.Y.Z && git push origin vX.Y.Z
+```
