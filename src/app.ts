@@ -21,6 +21,7 @@ const toggle = byId<HTMLButtonElement>('toggle');
 const panes = new Map<string, Pane>(); // pane id  -> Pane
 const dividers = new Map<string, Divider>(); // split id -> divider
 let root: LayoutNode = L.createPane();
+let maximisedId: string | null = null; // view state only: never saved or exported
 
 const paneHandlers: PaneHandlers = {
 	onChange(id, patch) {
@@ -45,6 +46,9 @@ const paneHandlers: PaneHandlers = {
 			case 'rotate':
 				if (parent) setRoot(L.rotateSplit(root, parent.id));
 				break;
+			case 'maximise':
+				setMaximised(maximisedId === id ? null : id);
+				break;
 		}
 	},
 };
@@ -55,13 +59,18 @@ function setRoot(next: LayoutNode, { persist = true } = {}): void {
 	render();
 }
 
+function setMaximised(id: string | null): void {
+	maximisedId = id;
+	render();
+}
+
 // Reconcile the DOM with the tree. Elements are keyed by id and only ever
 // repositioned, so splitting, closing or resizing never reloads an iframe.
 function render(): void {
 	const layout = L.computeRects(root);
 
 	const livePanes = new Set<string>();
-	for (const rect of layout.panes) {
+	for (const rect of L.maximiseRects(layout.panes, maximisedId)) {
 		const model = L.findPane(root, rect.id);
 		if (!model) continue;
 		livePanes.add(rect.id);
@@ -74,6 +83,8 @@ function render(): void {
 			stage.append(pane.el);
 		}
 		pane.setRect(rect);
+		pane.setHidden(rect.hidden);
+		pane.setMaximised(rect.id === maximisedId);
 		pane.setHasParent(root.type === 'split');
 	}
 	for (const [id, pane] of panes) {
@@ -155,6 +166,8 @@ function startDrag(e: PointerEvent, divider: Divider): void {
 // Edit mode shows the pane toolbars and dividers; view mode shows only the
 // pages and a faint toggle button that fades out when the screen is idle.
 function setEditing(on: boolean): void {
+	// Editing needs every pane and divider in its real place.
+	if (on && maximisedId) setMaximised(null);
 	document.body.classList.toggle('editing', on);
 	toggle.innerHTML = on ? icons.done : icons.edit;
 	toggle.title = on ? 'Done editing' : 'Edit layout';
@@ -162,6 +175,15 @@ function setEditing(on: boolean): void {
 }
 
 toggle.addEventListener('click', () => setEditing(!document.body.classList.contains('editing')));
+
+// Key presses inside a framed site never reach this page, so Esc only works
+// while the dashboard itself has focus (as it does after tapping maximise).
+document.addEventListener('keydown', (e) => {
+	if (e.key !== 'Escape' || !maximisedId) return;
+	setMaximised(null);
+	// The key press turns on the button's focus ring, which would stop it fading.
+	if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+});
 
 byId('export').addEventListener('click', () => store.exportFile(root));
 

@@ -3,7 +3,7 @@ import type { PaneNode, PanePatch, Rect } from './layout.ts';
 
 const REFRESH_CHOICES = [0, 1, 5, 15, 30, 60];
 
-export type PaneAction = 'split-row' | 'split-column' | 'close' | 'swap' | 'rotate';
+export type PaneAction = 'split-row' | 'split-column' | 'close' | 'swap' | 'rotate' | 'maximise';
 
 export interface PaneHandlers {
 	onChange(id: string, patch: PanePatch): void;
@@ -28,6 +28,7 @@ export class Pane {
 	private readonly reloadBtn: HTMLButtonElement;
 	private readonly swapBtn: HTMLButtonElement;
 	private readonly rotateBtn: HTMLButtonElement;
+	private readonly maximiseBtn: HTMLButtonElement;
 
 	constructor(model: PaneNode, handlers: PaneHandlers) {
 		this.id = model.id;
@@ -88,7 +89,10 @@ export class Pane {
 		empty.className = 'pane-empty';
 		empty.textContent = 'Empty pane';
 
-		this.el.append(bar, this.frame, empty);
+		this.maximiseBtn = this.button('maximise', 'Maximise pane', () => this.handlers.onAction('maximise', this.id));
+		this.maximiseBtn.className = 'pane-maximise';
+
+		this.el.append(bar, this.frame, empty, this.maximiseBtn);
 		this.update(model);
 	}
 
@@ -155,6 +159,20 @@ export class Pane {
 	setHasParent(hasParent: boolean): void {
 		this.swapBtn.disabled = !hasParent;
 		this.rotateBtn.disabled = !hasParent;
+		this.maximiseBtn.hidden = !hasParent;
+	}
+
+	setMaximised(on: boolean): void {
+		const title = on ? 'Restore pane' : 'Maximise pane';
+		this.maximiseBtn.innerHTML = on ? icons.restore : icons.maximise;
+		this.maximiseBtn.title = title;
+		this.maximiseBtn.setAttribute('aria-label', title);
+	}
+
+	// Hidden with visibility, not display: the iframe keeps its size, page and
+	// connections, so showing it again is instant.
+	setHidden(hidden: boolean): void {
+		this.el.classList.toggle('is-hidden', hidden);
 	}
 
 	setRect({ x, y, w, h }: Rect): void {

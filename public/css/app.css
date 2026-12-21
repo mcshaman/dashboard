@@ -49,7 +49,39 @@ html, body {
 .pane.is-empty iframe { display: none; }
 .pane.is-empty .pane-empty { display: flex; }
 
+/* A pane behind a maximised one: still loaded and laid out, only not shown. */
+.pane.is-hidden { visibility: hidden; }
+
 body.editing .pane { outline: 1px solid rgba(76, 154, 255, 0.35); outline-offset: -1px; }
+
+/* Maximise button: only in view mode. Bottom left keeps it clear of the corner
+   toggle and of the menus sites tend to have at the top. */
+
+.pane-maximise {
+	position: absolute;
+	z-index: 1;
+	left: 10px;
+	bottom: 10px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: rgba(0, 0, 0, 0.45);
+	color: #fff;
+	cursor: pointer;
+	opacity: 0.25;
+	transition: opacity 0.4s;
+}
+
+.pane-maximise:hover,
+.pane-maximise:focus-visible { opacity: 1; }
+
+.pane-maximise[hidden],
+body.editing .pane-maximise { display: none; }
 
 /* Pane toolbar: only in edit mode */
 
@@ -183,5 +215,7 @@ body.editing #controls #toggle {
 	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
 }
 
-/* Fade the toggle out completely when nobody is touching the screen. */
+/* Fade the buttons out completely when nobody is touching the screen.
+   The maximise button ignores :hover here, as it sticks after a tap on a touchscreen. */
+body.idle .pane-maximise:not(:focus-visible),
 body.idle:not(.editing) #controls #toggle:not(:hover):not(:focus-visible) { opacity: 0; }

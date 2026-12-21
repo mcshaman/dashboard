@@ -44,6 +44,10 @@ parent, because that reloads it.
 Data flow: user action → pure function in `layout.ts` → `setRoot()` in `app.ts` → save to
 localStorage (`store.ts`) → `render()`. Divider drags render on every move and save once at the end.
 
+A maximised pane is view state in `app.ts` (`maximisedId`), not part of the tree, so it is never
+saved or exported. `maximiseRects()` gives that pane the whole screen and marks the others hidden;
+they keep their size under `visibility: hidden`, so no iframe reloads. Edit mode always restores.
+
 ## Persistence
 
 The layout belongs to the browser showing it (localStorage key `dashboard.layout.v1`). With no saved

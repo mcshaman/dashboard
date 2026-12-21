@@ -24,7 +24,9 @@ For UI changes, run the app and check it in a browser, in both edit and view mod
 	Back after clicking a link inside a pane (it must undo only that click), reload the
 	page (the layout must come back), and that existing iframes do not reload when the layout
 	changes.
-3. Frame at least one page from a different origin (e.g. `localhost` vs `127.0.0.1`), since
+3. In view mode with two or more panes, maximise and restore one with the button and with `Esc`:
+	no iframe may reload, and reloading the page or entering edit mode must show the normal layout.
+4. Frame at least one page from a different origin (e.g. `localhost` vs `127.0.0.1`), since
 	cross-origin behaviour is what real dashboards hit.
 
 ## Image
