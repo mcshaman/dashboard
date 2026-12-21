@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
 	createPane, splitPane, removePane, updatePane, setRatio, swapSplit, rotateSplit,
-	computeRects, parseLayout, normaliseUrl, listPanes, findNode, findPane, parentOf, clampRatio,
+	computeRects, maximiseRects, parseLayout, normaliseUrl, listPanes, findNode, findPane, parentOf, clampRatio,
 } from '../src/layout.ts';
 import type { Dir, LayoutNode, PaneNode, PanePatch, SplitNode } from '../src/layout.ts';
 
@@ -101,6 +101,19 @@ test('computeRects tiles the unit square', () => {
 	assert.equal(dividers.length, 2);
 	assert.equal(dividers[0]?.x, 0.25);
 	assert.equal(dividers[1]?.y, 0.5);
+});
+
+test('maximiseRects fills the screen with one pane and hides the others in place', () => {
+	const p = createPane();
+	const { root, paneId: q } = splitPane(p, p.id, 'row');
+	const { panes } = computeRects(root);
+	assert.deepEqual(maximiseRects(panes, q), [
+		{ id: p.id, x: 0, y: 0, w: 0.5, h: 1, hidden: true },
+		{ id: q, x: 0, y: 0, w: 1, h: 1, hidden: false },
+	]);
+	const normal = panes.map((r) => ({ ...r, hidden: false }));
+	assert.deepEqual(maximiseRects(panes, null), normal);
+	assert.deepEqual(maximiseRects(panes, 'nope'), normal, 'an unknown pane hides nothing');
 });
 
 test('parentOf, findNode and findPane', () => {

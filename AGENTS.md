@@ -21,7 +21,7 @@ Before reporting a change complete:
 - **Split** — a tree node dividing its space between two children, `dir` `row` (side by side) or
 	`column` (stacked), sized by `ratio` (`src/layout.ts`).
 - **Edit mode / view mode** — `body.editing` shows toolbars and dividers; view mode shows only the
-	sites and a fading corner toggle.
+	sites, a fading corner toggle and a fading maximise button per pane.
 
 ## Conventions
 

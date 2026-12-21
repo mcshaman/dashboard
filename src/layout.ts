@@ -43,6 +43,11 @@ export interface PaneRect extends Rect {
 	id: string;
 }
 
+/** Where a pane goes on screen, and whether a maximised pane covers it. */
+export interface PaneView extends PaneRect {
+	hidden: boolean;
+}
+
 /** A divider line (w or h is 0) and the split rectangle it divides. */
 export interface DividerRect extends Rect {
 	id: string;
@@ -204,6 +209,17 @@ export function computeRects(
 	};
 	walk(root, rect);
 	return { panes, dividers };
+}
+
+// Give one pane the whole screen and mark the others hidden. Hidden panes keep
+// their own rectangle, so the sites in them do not even see a resize. With no
+// maximised pane, or an id that is not in the list, nothing changes.
+export function maximiseRects(panes: PaneRect[], maximisedId: string | null): PaneView[] {
+	const active = panes.some((p) => p.id === maximisedId);
+	return panes.map((p) => {
+		if (active && p.id === maximisedId) return { id: p.id, x: 0, y: 0, w: 1, h: 1, hidden: false };
+		return { ...p, hidden: active };
+	});
 }
 
 // Validate untrusted data (localStorage, an imported file, layout.json) and

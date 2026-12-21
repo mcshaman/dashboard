@@ -39,6 +39,6 @@ runner.
 
 - One stylesheet, `public/css/app.css`, with colours and sizes as custom properties in `:root`.
 - The UI must stay out of the way: controls appear only in edit mode (`body.editing`); view mode
-	shows only the sites and the fading corner toggle.
+	shows only the sites, the fading corner toggle and each pane's fading maximise button.
 - Styles are set from JS through `element.style` properties or classes, never `style` attributes in
 	markup: the nginx CSP (`docker/nginx.conf`) does not allow inline styles or scripts.

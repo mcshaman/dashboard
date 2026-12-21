@@ -7,8 +7,9 @@ hide every control so only the sites are visible.
 - Split any pane left/right or top/bottom, drag the dividers to resize, swap or rotate
 	a split, close a pane to merge it into its neighbour.
 - Each pane has an address bar, a button to return to its URL and an optional auto-refresh.
-- In view mode, all you see is a faint button in the bottom-right corner, and it fades
-	out completely when nobody is touching the screen.
+- Maximise a pane to fill the screen, then restore it: the other panes stay loaded.
+- In view mode, all you see is a faint button in the bottom-right corner and one in each
+	pane to maximise it. They fade out completely when nobody is touching the screen.
 - No framework and no runtime dependencies: TypeScript compiled to plain ES modules, with HTML
 	and CSS, served by nginx.
 
@@ -31,6 +32,13 @@ works.
 3. Use the split buttons to add panes, and drag the blue dividers to resize them.
 	Double-click a divider to make the two sides equal.
 4. Tap the corner button (now a tick) to go back to **view mode**.
+
+In view mode, tap the faint button in a pane's bottom-left corner to **maximise** it, and tap
+it again (or press `Esc`) to restore the layout. No pane is reloaded: the maximised site just
+gets a bigger window, and the hidden ones keep running. It is temporary: reloading the page or
+entering edit mode brings the normal layout back. If you have clicked inside the maximised site,
+it receives the `Esc` key instead of the dashboard, so use the button. The button is not shown
+when there is only one pane.
 
 Clicked a link inside a pane by mistake? Press the browser's Back (Alt+← or ⌘[, or a mouse
 back button) to undo it.
