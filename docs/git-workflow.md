@@ -82,7 +82,8 @@ message "Pull request title and description".
 
 ### Release
 
-After the merge, tag the squash commit, which publishes `:X.Y.Z` and `:X.Y`:
+After the merge, tag the squash commit. CI then publishes `:X.Y.Z` and `:X.Y`, and creates the GitHub
+release with the squash commit's message as its notes:
 
 ```sh
 git switch main && git pull
